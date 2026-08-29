@@ -1,4 +1,4 @@
-import { Card, Text, SimpleGrid, Button, Box, Group, Stack, Tabs, Table, Pagination } from '@mantine/core';
+import { Card, Text, SimpleGrid, Button, Box, Group, Stack, Tabs, Table, Pagination, VisuallyHidden } from '@mantine/core';
 import { useState } from 'react';
 import { useInvitationStats } from '@/hooks/useInvitations';
 import { StatsSkeleton } from '@/components/Skeleton';
@@ -61,7 +61,7 @@ export const StatsModal = ({ isOpen, onClose, invitation }: StatsModalProps) => 
               </Text>
             </Group>
             <Text size="xl" fw={700} c="violet.7">
-              <span className="sr-only">방명록 수: </span>
+              <VisuallyHidden>방명록 수: </VisuallyHidden>
               {stats.guestbookCount}개
             </Text>
           </Card>
@@ -77,7 +77,7 @@ export const StatsModal = ({ isOpen, onClose, invitation }: StatsModalProps) => 
             <SimpleGrid cols={3} mb="md">
               <Box ta="center">
                 <Text size="xl" fw={700} c="teal.6">
-                  <span className="sr-only">참석 예정: </span>
+                  <VisuallyHidden>참석 예정: </VisuallyHidden>
                   {stats.rsvpStats.attending}
                 </Text>
                 <Text size="xs" c="dimmed">
@@ -86,7 +86,7 @@ export const StatsModal = ({ isOpen, onClose, invitation }: StatsModalProps) => 
               </Box>
               <Box ta="center">
                 <Text size="xl" fw={700} c="red.5">
-                  <span className="sr-only">불참 예정: </span>
+                  <VisuallyHidden>불참 예정: </VisuallyHidden>
                   {stats.rsvpStats.notAttending}
                 </Text>
                 <Text size="xs" c="dimmed">
@@ -95,7 +95,7 @@ export const StatsModal = ({ isOpen, onClose, invitation }: StatsModalProps) => 
               </Box>
               <Box ta="center">
                 <Text size="xl" fw={700} c="gray.4">
-                  <span className="sr-only">미정: </span>
+                  <VisuallyHidden>미정: </VisuallyHidden>
                   {stats.rsvpStats.undecided}
                 </Text>
                 <Text size="xs" c="dimmed">
@@ -195,7 +195,7 @@ const StatCard = ({
         </Text>
       </Group>
       <Text size="xl" fw={700} c={color === 'blue' ? 'blue.7' : 'green.7'}>
-        <span className="sr-only">{label}: </span>
+        <VisuallyHidden>{label}: </VisuallyHidden>
         {value.toLocaleString()}
       </Text>
     </Card>
