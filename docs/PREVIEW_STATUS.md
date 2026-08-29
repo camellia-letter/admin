@@ -54,8 +54,9 @@ Admin 미리보기가 Tailwind CSS로 작성돼 있어 Mantine 기반 Web 청첩
 
 ## 남은 확인
 
-- [ ] Vercel 재배포 후 Web 청첩장과 나란히 놓고 시각 비교
-      (`www.camellialetter.art` vs admin 미리보기)
+- [ ] Web 청첩장과 나란히 놓고 시각 비교
+      (`www.camellialetter.art` vs admin 미리보기).
+      admin은 `main` 푸시 시 Vercel이 자동 배포하므로 별도 조작은 필요 없다
 - [ ] Hero 블록은 **이미지 있음 / 없음** 두 경우를 모두 확인한다
       (플레이스홀더 문구 크기·정렬이 이번에 처음으로 실제 적용됐다)
 - [ ] 블록 편집기의 템플릿 목록에서 카드 hover 시 삭제 버튼이 나타나는지
