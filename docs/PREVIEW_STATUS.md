@@ -3,7 +3,7 @@
 `PREVIEW_UI_FIX_PLAN.md`(2026-06-29), `PREVIEW_FIX_PLAN.md`(2026-07-09),
 `PREVIEW_TASK_LIST.md`(2026-07) 세 문서를 통합했다. 원본은 `docs/archive/`에 있다.
 
-**마지막 확인: 2026-08-19**
+**마지막 확인: 2026-08-29**
 
 ---
 
@@ -42,25 +42,25 @@ Admin 미리보기가 Tailwind CSS로 작성돼 있어 Mantine 기반 Web 청첩
 > CSS에 `@tailwind` 지시자도 없다.
 > **따라서 모든 Tailwind className은 아무 효과가 없는 죽은 속성이다.**
 
-미전환 블록만의 문제가 아니라 admin 전체에 26건이 흩어져 있다.
+미전환 블록만의 문제가 아니라 admin 전체에 흩어져 있다.
+**`sr-only` 5건은 2026-08-29에 처리했고(`5a472eb`), 21건이 남았다.**
 
 | className | 건수 | 실제 영향 |
 | --- | --- | --- |
-| `sr-only` | 5 | **화면에 그대로 보인다.** `StatsModal.tsx`에서 낭독기용 라벨이 노출돼 `📝 방명록` 카드에 `방명록 수: 12개`처럼 라벨이 중복 표시된다 |
+| ~~`sr-only`~~ | ~~5~~ | ✅ 완료 — `@mantine/core`의 `VisuallyHidden`으로 교체 |
 | `w-5 h-5` / `w-4 h-4` | 12 | 아이콘 크기 지정이 먹지 않는다 |
 | `group` / `group-hover:opacity-100` | 2 | hover 시 노출 동작이 되지 않는다 |
 | `w-full flex items-center justify-center` | 1 | Hero 플레이스홀더(이미지 미설정 시)가 가운데 정렬되지 않는다 |
 | `text-center` / `text-4xl` / `text-xs mt-2` | 3 | Hero 플레이스홀더 문구 크기·정렬이 적용되지 않는다 |
 | `relative w-full` / `min-h-full` | 3 | 영향 적음 (인라인 style이나 기본값이 대신하고 있다) |
 
-해당 파일: `PreviewBlocks.tsx`, `StatsModal.tsx`, `InvitationPreview.tsx`,
+남은 21건의 파일: `PreviewBlocks.tsx`, `InvitationPreview.tsx`,
 `BlockEditor/index.tsx`, `BlockEditor/BlockSelector.tsx`,
 `BlockEditor/DraggableBlock.tsx`, `BlockEditor/AddBlockMenu.tsx`,
 `BlockEditor/editors/{Transport,Account,Gallery}BlockEditor.tsx`
 
-**우선순위**: `sr-only` 5건이 유일하게 사용자에게 보이는 결함이므로 먼저 처리한다.
-Mantine에는 시각적으로 숨기는 `visibleFrom`/`VisuallyHidden` 상당 기능이 있으므로
-그쪽으로 바꾸거나, 라벨이 이미 위에 표시되고 있으니 `aria-label`로 옮긴다.
+**우선순위**: 사용자에게 보이던 `sr-only`를 처리했으므로 남은 21건은 급하지 않다.
+Hero 관련 4건은 **위 남은 작업 1과 같은 컴포넌트**이니 함께 처리하는 편이 낫다.
 
 ---
 
