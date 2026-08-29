@@ -738,8 +738,8 @@ export function PreviewHeroBlock({
   theme: ThemeStyles;
 }) {
   return (
-    <section className="relative w-full" style={{ backgroundColor: theme.colors.background }}>
-      <div className="relative w-full" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', overflow: 'hidden' }}>
+    <Box component="section" w="100%" style={{ backgroundColor: theme.colors.background }}>
+      <Flex w="100%" justify="center" align="center" style={{ overflow: 'hidden' }}>
         {data.imageUrl ? (
           <img
             src={data.imageUrl}
@@ -755,20 +755,22 @@ export function PreviewHeroBlock({
             draggable={false}
           />
         ) : (
-          <div
-            className="w-full flex items-center justify-center"
-            style={{ backgroundColor: withAlpha(theme.colors.secondary, 0.1), minHeight: '300px' }}
+          <Flex
+            w="100%"
+            justify="center"
+            align="center"
+            style={{ backgroundColor: withAlpha(theme.colors.secondary, 0.1), minHeight: 300 }}
           >
-            <div className="text-center">
-              <span className="text-4xl">🖼️</span>
-              <p className="text-xs mt-2" style={{ color: theme.colors.text, opacity: 0.5 }}>
+            <Stack gap={8} align="center">
+              <Text fz={36} lh={1}>🖼️</Text>
+              <Text size="xs" ta="center" style={{ color: theme.colors.text, opacity: 0.5 }}>
                 메인 이미지를 추가하세요
-              </p>
-            </div>
-          </div>
+              </Text>
+            </Stack>
+          </Flex>
         )}
-      </div>
-    </section>
+      </Flex>
+    </Box>
   );
 }
 
