@@ -111,7 +111,7 @@ export const AccountBlockEditor = ({ data, onChange }: AccountBlockEditorProps) 
                         onClick={() => handleDuplicateAccount(side, index)}
                         title="계좌 복제"
                       >
-                        <CopyIcon className="w-4 h-4" />
+                        <CopyIcon />
                       </ActionIcon>
                       <ActionIcon
                         variant="subtle"
@@ -119,7 +119,7 @@ export const AccountBlockEditor = ({ data, onChange }: AccountBlockEditorProps) 
                         onClick={() => handleRemoveAccount(side, index)}
                         title="계좌 삭제"
                       >
-                        <DeleteIcon className="w-4 h-4" />
+                        <DeleteIcon />
                       </ActionIcon>
                     </Group>
                   </Flex>
@@ -154,7 +154,7 @@ export const AccountBlockEditor = ({ data, onChange }: AccountBlockEditorProps) 
             onClick={() => handleAddAccount(side)}
             color={buttonColor}
             fullWidth
-            leftSection={<AddIcon className="w-4 h-4" />}
+            leftSection={<AddIcon />}
           >
             {sideLabel}측 계좌 추가
           </Button>

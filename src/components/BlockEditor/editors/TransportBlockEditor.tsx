@@ -117,7 +117,7 @@ export const TransportBlockEditor = ({ data, onChange }: TransportBlockEditorPro
                     onClick={() => handleDuplicateItem(index)}
                     title="복제"
                   >
-                    <CopyIcon className="w-4 h-4" />
+                    <CopyIcon />
                   </ActionIcon>
                   <ActionIcon
                     variant="subtle"
@@ -125,7 +125,7 @@ export const TransportBlockEditor = ({ data, onChange }: TransportBlockEditorPro
                     onClick={() => handleRemoveItem(index)}
                     title="삭제"
                   >
-                    <DeleteIcon className="w-4 h-4" />
+                    <DeleteIcon />
                   </ActionIcon>
                 </Group>
               </Flex>
@@ -165,7 +165,7 @@ export const TransportBlockEditor = ({ data, onChange }: TransportBlockEditorPro
         onClick={handleAddItem}
         color="blue"
         fullWidth
-        leftSection={<AddIcon className="w-4 h-4" />}
+        leftSection={<AddIcon />}
       >
         교통 수단 추가
       </Button>

@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { useHover } from '@mantine/hooks';
 import type { InvitationBlock, BlockType, BlockDataByType } from '@camellia-letter/shared-types';
 import { BlockSelector } from './BlockSelector';
 import { BlockEditPanel } from './BlockEditPanel';
@@ -37,6 +38,48 @@ interface BlockEditorProps {
 
 // 블록 데이터 타입
 type BlockDataMap = Partial<BlockDataByType>;
+
+// 템플릿 목록 항목. 카드에 마우스를 올리면 삭제 버튼이 나타난다
+const TemplateListItem = ({
+  template,
+  onLoad,
+  onDelete,
+}: {
+  template: BlockTemplate;
+  onLoad: (template: BlockTemplate) => void;
+  onDelete: (id: string, e: React.MouseEvent) => void;
+}) => {
+  const { hovered, ref } = useHover<HTMLDivElement>();
+
+  return (
+    <Paper
+      ref={ref}
+      p="md"
+      withBorder
+      onClick={() => onLoad(template)}
+      style={{ cursor: 'pointer' }}
+    >
+      <Group justify="space-between" align="flex-start">
+        <Box style={{ flex: 1 }}>
+          <Text fw={500}>{template.name}</Text>
+          <Text size="xs" c="dimmed" mt={4}>
+            {template.enabledBlocks.length}개 블록 ·{' '}
+            {new Date(template.createdAt).toLocaleDateString('ko-KR')}
+          </Text>
+        </Box>
+        <ActionIcon
+          variant="subtle"
+          color="red"
+          onClick={(e) => onDelete(template.id, e)}
+          title="템플릿 삭제"
+          style={{ opacity: hovered ? 1 : 0, transition: 'opacity 150ms ease' }}
+        >
+          <IconTrash size={16} />
+        </ActionIcon>
+      </Group>
+    </Paper>
+  );
+};
 
 export const BlockEditor = ({ blocks, onChange }: BlockEditorProps) => {
   // 템플릿 관리
@@ -529,34 +572,12 @@ export const BlockEditor = ({ blocks, onChange }: BlockEditorProps) => {
         ) : (
           <Stack gap="xs" mah="60vh" style={{ overflowY: 'auto' }} mb="md">
             {templates.map((template) => (
-              <Paper
+              <TemplateListItem
                 key={template.id}
-                p="md"
-                withBorder
-                onClick={() => handleLoadTemplate(template)}
-                style={{ cursor: 'pointer' }}
-                className="group"
-              >
-                <Group justify="space-between" align="flex-start">
-                  <Box style={{ flex: 1 }}>
-                    <Text fw={500}>{template.name}</Text>
-                    <Text size="xs" c="dimmed" mt={4}>
-                      {template.enabledBlocks.length}개 블록 ·{' '}
-                      {new Date(template.createdAt).toLocaleDateString('ko-KR')}
-                    </Text>
-                  </Box>
-                  <ActionIcon
-                    variant="subtle"
-                    color="red"
-                    onClick={(e) => handleDeleteTemplate(template.id, e)}
-                    title="템플릿 삭제"
-                    style={{ opacity: 0 }}
-                    className="group-hover:opacity-100"
-                  >
-                    <IconTrash size={16} />
-                  </ActionIcon>
-                </Group>
-              </Paper>
+                template={template}
+                onLoad={handleLoadTemplate}
+                onDelete={handleDeleteTemplate}
+              />
             ))}
           </Stack>
         )}

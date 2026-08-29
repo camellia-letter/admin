@@ -15,6 +15,7 @@ import {
   PreviewParentsBlock,
   PreviewSnapUploadBlock,
 } from './PreviewBlocks';
+import { Box } from '@mantine/core';
 
 interface InvitationPreviewProps {
   formData: UpdateInvitationDto;
@@ -25,8 +26,8 @@ export const InvitationPreview = ({ formData }: InvitationPreviewProps) => {
   const blocks = formData.blocks || [];
 
   return (
-    <div
-      className="min-h-full"
+    <Box
+      mih="100%"
       style={{
         background: `linear-gradient(to bottom, ${withAlpha(theme.colors.secondary, 0.15)}, ${theme.colors.background}, ${withAlpha(theme.colors.secondary, 0.15)})`,
         fontFamily: theme.fontFamily,
@@ -38,7 +39,7 @@ export const InvitationPreview = ({ formData }: InvitationPreviewProps) => {
       ) : (
         <FallbackContent formData={formData} theme={theme} />
       )}
-    </div>
+    </Box>
   );
 };
 

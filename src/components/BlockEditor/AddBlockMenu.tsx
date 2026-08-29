@@ -37,7 +37,7 @@ const blockTypes: BlockType[] = [
   'SNAP_UPLOAD',
 ];
 
-const blockIcons: Record<BlockType, React.ComponentType<{ className?: string }>> = {
+const blockIcons: Record<BlockType, React.ComponentType<React.SVGProps<SVGSVGElement>>> = {
   HEADER: HeaderIcon,
   HERO: ImageIcon,
   WEDDING_SUMMARY: InfoIcon,
@@ -74,7 +74,7 @@ export const AddBlockMenu = ({ onAddBlock }: AddBlockMenuProps) => {
             <Menu.Item key={type} onClick={() => onAddBlock(type)}>
               <Group wrap="nowrap" gap="sm">
                 <Box style={{ color: 'var(--mantine-color-gray-6)', flexShrink: 0 }}>
-                  <Icon className="w-5 h-5" />
+                  <Icon width={20} height={20} />
                 </Box>
                 <Box style={{ flex: 1, minWidth: 0 }}>
                   <Text size="sm" fw={500}>

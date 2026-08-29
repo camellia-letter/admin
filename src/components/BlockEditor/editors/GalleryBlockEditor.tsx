@@ -83,7 +83,7 @@ const SortableImageItem = ({
             {...attributes}
             {...listeners}
           >
-            <DragHandleIcon className="w-5 h-5" />
+            <DragHandleIcon width={20} height={20} />
           </UnstyledButton>
           <ActionIcon
             variant="subtle"
@@ -113,7 +113,7 @@ const SortableImageItem = ({
           />
         </Stack>
         <ActionIcon variant="subtle" color="red" onClick={onRemove} title="이미지 삭제" mt="xl">
-          <DeleteIcon className="w-5 h-5" />
+          <DeleteIcon width={20} height={20} />
         </ActionIcon>
       </Flex>
     </Paper>

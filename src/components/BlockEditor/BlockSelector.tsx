@@ -57,7 +57,7 @@ const ALL_BLOCK_TYPES: BlockType[] = [
   'SNAP_UPLOAD',
 ];
 
-const blockIcons: Record<BlockType, React.ComponentType<{ className?: string }>> = {
+const blockIcons: Record<BlockType, React.ComponentType<React.SVGProps<SVGSVGElement>>> = {
   HEADER: HeaderIcon,
   HERO: ImageIcon,
   WEDDING_SUMMARY: InfoIcon,
@@ -148,7 +148,7 @@ const SortableBlockItem = ({
             {...attributes}
             {...listeners}
           >
-            <DragHandleIcon className="w-5 h-5" />
+            <DragHandleIcon width={20} height={20} />
           </UnstyledButton>
           <ActionIcon
             variant="subtle"
@@ -175,7 +175,7 @@ const SortableBlockItem = ({
             color: iconColor,
           }}
         >
-          <Icon className="w-5 h-5" />
+          <Icon width={20} height={20} />
         </Flex>
 
         {/* 라벨 */}

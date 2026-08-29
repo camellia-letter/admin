@@ -79,7 +79,7 @@ export const DraggableBlock = ({ block, onUpdate, onDelete }: DraggableBlockProp
             {...attributes}
             {...listeners}
           >
-            <DragHandleIcon className="w-5 h-5" />
+            <DragHandleIcon width={20} height={20} />
           </UnstyledButton>
           <Text size="sm" fw={600} c="gray.7">
             {getBlockLabel(block.type)}
