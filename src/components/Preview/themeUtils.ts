@@ -19,6 +19,15 @@ export const FONT_FAMILY_MAP: Record<FontFamily, string> = {
   'cafe24-surround': "'Cafe24 Ssurround', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif",
 };
 
+// 폰트는 항상 하나가 선택돼 있어야 한다. 값이 없거나 모르는 ID면 기본 폰트로 본다
+export const DEFAULT_FONT_FAMILY: FontFamily = DEFAULT_THEME.fontFamily;
+
+export const isFontFamily = (value: unknown): value is FontFamily =>
+  typeof value === 'string' && Object.prototype.hasOwnProperty.call(FONT_FAMILY_MAP, value);
+
+export const withValidFontFamily = (theme: InvitationTheme): InvitationTheme =>
+  isFontFamily(theme.fontFamily) ? theme : { ...theme, fontFamily: DEFAULT_FONT_FAMILY };
+
 // 모서리 둥글기 CSS 값 매핑
 export const BORDER_RADIUS_MAP: Record<string, string> = {
   none: '0',
@@ -31,7 +40,7 @@ export function getThemeStyles(theme: InvitationTheme | undefined) {
   const currentTheme = theme || DEFAULT_THEME;
   return {
     colors: currentTheme.colors,
-    fontFamily: FONT_FAMILY_MAP[currentTheme.fontFamily] || FONT_FAMILY_MAP.pretendard,
+    fontFamily: FONT_FAMILY_MAP[withValidFontFamily(currentTheme).fontFamily],
     borderRadius: BORDER_RADIUS_MAP[currentTheme.borderRadius || 'medium'],
   };
 }

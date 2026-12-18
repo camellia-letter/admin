@@ -26,6 +26,7 @@ import type {
 import { BlockEditor } from '@/components/BlockEditor';
 import { ThemeEditor } from '@/components/ThemeEditor';
 import { InvitationPreview } from '@/components/Preview';
+import { withValidFontFamily } from '@/components/Preview/themeUtils';
 import { GuestbookManagement } from '@/components/GuestbookManagement';
 import { RsvpManagement } from '@/components/RsvpManagement';
 import { useToast } from '@/hooks/useNotifications';
@@ -99,7 +100,8 @@ export default function Editor() {
         venueAddress: invitation.venueAddress,
         message: invitation.message || '',
         blocks: invitation.blocks || [],
-        theme: invitation.theme,
+        // 폰트가 비었거나 모르는 ID인 기존 청첩장은 기본 폰트로 채워 저장한다
+        theme: invitation.theme ? withValidFontFamily(invitation.theme) : invitation.theme,
         slug: invitation.slug || undefined,
         rsvpViewPassword: undefined, // 보안상 해시된 비밀번호는 표시하지 않음
       });

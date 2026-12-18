@@ -10,6 +10,7 @@ import {
 } from '@camellia-letter/shared-types';
 import { checkThemeContrast, getContrastGrade } from '@/utils/colorContrast';
 import { useToast } from '@/hooks/useNotifications';
+import { isFontFamily, withValidFontFamily } from '@/components/Preview/themeUtils';
 import {
   Stack,
   Group,
@@ -23,6 +24,7 @@ import {
   Badge,
   Card,
   Collapse,
+  Radio,
 } from '@mantine/core';
 import { IconUpload, IconDownload, IconChevronDown, IconColorPicker } from '@tabler/icons-react';
 
@@ -126,7 +128,8 @@ const getGradientCSS = (gradient: GradientConfig): string => {
 };
 
 export const ThemeEditor = ({ theme, onChange }: ThemeEditorProps) => {
-  const currentTheme = theme || DEFAULT_THEME;
+  // 폰트가 비었거나 모르는 ID면 기본 폰트로 보여주고, 다음 변경 때 그 값으로 저장된다
+  const currentTheme = withValidFontFamily(theme || DEFAULT_THEME);
   const [isCustomMode, setIsCustomMode] = useState(currentTheme.preset === 'custom');
   const [activeCategory, setActiveCategory] = useState<keyof typeof THEME_CATEGORIES>('basic');
   const { addToast } = useToast();
@@ -176,11 +179,13 @@ export const ThemeEditor = ({ theme, onChange }: ThemeEditorProps) => {
         try {
           const importedTheme = JSON.parse(event.target?.result as string) as InvitationTheme;
           // 유효성 검사
-          if (importedTheme.colors && importedTheme.fontFamily) {
-            onChange({
-              ...importedTheme,
-              preset: 'custom', // 가져온 테마는 커스텀으로 설정
-            });
+          if (importedTheme.colors) {
+            onChange(
+              withValidFontFamily({
+                ...importedTheme,
+                preset: 'custom', // 가져온 테마는 커스텀으로 설정
+              }),
+            );
             setIsCustomMode(true);
             addToast('success', '테마를 성공적으로 가져왔습니다.');
           } else {
@@ -450,39 +455,47 @@ export const ThemeEditor = ({ theme, onChange }: ThemeEditorProps) => {
 
       {/* 폰트 선택 */}
       <Stack gap="md">
-        <Text size="sm" fw={500}>
-          폰트
-        </Text>
-        <Stack gap="xs">
-          {FONT_OPTIONS.map((option) => (
-            <Paper
-              key={option.value}
-              p="md"
-              withBorder
-              radius="md"
-              onClick={() => handleFontChange(option.value)}
-              style={{
-                cursor: 'pointer',
-                borderWidth: 2,
-                borderColor:
-                  currentTheme.fontFamily === option.value
-                    ? 'var(--mantine-color-blue-6)'
-                    : 'var(--mantine-color-gray-3)',
-                backgroundColor:
-                  currentTheme.fontFamily === option.value
-                    ? 'var(--mantine-color-blue-0)'
-                    : 'white',
-              }}
-            >
-              <Text size="xs" c="dimmed" mb={4}>
-                {option.label}
-              </Text>
-              <Text size="lg" style={{ fontFamily: option.fontFamily }}>
-                신랑 ♥ 신부
-              </Text>
-            </Paper>
-          ))}
-        </Stack>
+        {/* 라디오 그룹이라 선택을 해제할 수 없다: 폰트는 항상 하나가 선택돼 있다 */}
+        <Radio.Group
+          label="폰트"
+          value={currentTheme.fontFamily}
+          onChange={(value) => {
+            if (isFontFamily(value)) {
+              handleFontChange(value);
+            }
+          }}
+          styles={{ label: { marginBottom: 'var(--mantine-spacing-xs)' } }}
+        >
+          <Stack gap="xs">
+            {FONT_OPTIONS.map((option) => {
+              const selected = currentTheme.fontFamily === option.value;
+
+              return (
+                <Radio.Card
+                  key={option.value}
+                  value={option.value}
+                  tabIndex={selected ? 0 : -1}
+                  p="md"
+                  radius="md"
+                  style={{
+                    borderWidth: 2,
+                    borderColor: selected
+                      ? 'var(--mantine-color-blue-6)'
+                      : 'var(--mantine-color-gray-3)',
+                    backgroundColor: selected ? 'var(--mantine-color-blue-0)' : 'white',
+                  }}
+                >
+                  <Text component="span" display="block" size="xs" c="dimmed" mb={4}>
+                    {option.label}
+                  </Text>
+                  <Text component="span" display="block" size="lg" style={{ fontFamily: option.fontFamily }}>
+                    신랑 ♥ 신부
+                  </Text>
+                </Radio.Card>
+              );
+            })}
+          </Stack>
+        </Radio.Group>
       </Stack>
 
       {/* 모서리 둥글기 */}
