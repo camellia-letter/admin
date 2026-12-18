@@ -24,7 +24,7 @@ import {
   Card,
   Collapse,
 } from '@mantine/core';
-import { IconUpload, IconDownload, IconChevronDown } from '@tabler/icons-react';
+import { IconUpload, IconDownload, IconChevronDown, IconColorPicker } from '@tabler/icons-react';
 
 interface ThemeEditorProps {
   theme: InvitationTheme | undefined;
@@ -385,14 +385,7 @@ export const ThemeEditor = ({ theme, onChange }: ThemeEditorProps) => {
           }}
         >
           <Group justify="center" gap="xs">
-            <Box
-              w={16}
-              h={16}
-              style={{
-                borderRadius: '50%',
-                background: 'linear-gradient(to right, #ec4899, #a855f7, #3b82f6)',
-              }}
-            />
+            <IconColorPicker size={16} aria-hidden="true" />
             <Text size="sm" fw={500}>
               커스텀 색상 직접 설정
             </Text>
