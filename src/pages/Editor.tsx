@@ -540,18 +540,18 @@ export default function Editor() {
 
                 {/* Device Selector */}
                 <Group gap="xs">
-                    {(Object.keys(DEVICE_PRESETS) as DevicePreset[]).map((device) => (
-                      <Button
-                        key={device}
-                        size="xs"
-                        variant={selectedDevice === device ? 'filled' : 'light'}
-                        color={selectedDevice === device ? 'pink' : 'gray'}
-                        onClick={() => setSelectedDevice(device)}
-                        title={DEVICE_PRESETS[device].name}
-                      >
-                        {DEVICE_PRESETS[device].name}
-                      </Button>
-                    ))}
+                  {(Object.keys(DEVICE_PRESETS) as DevicePreset[]).map((device) => (
+                    <Button
+                      key={device}
+                      size="xs"
+                      variant={selectedDevice === device ? 'filled' : 'light'}
+                      color={selectedDevice === device ? 'pink' : 'gray'}
+                      onClick={() => setSelectedDevice(device)}
+                      title={DEVICE_PRESETS[device].name}
+                    >
+                      {DEVICE_PRESETS[device].name}
+                    </Button>
+                  ))}
                 </Group>
               </Stack>
             </Paper>
