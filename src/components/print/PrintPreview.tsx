@@ -29,13 +29,7 @@ export const PrintPreview = ({ invitationId, config }: PrintPreviewProps) => {
         const blob = await generatePrintPDFBlob(invitationId, config);
 
         if (!isCancelled) {
-          // 이전 URL 해제
-          if (pdfUrl) {
-            URL.revokeObjectURL(pdfUrl);
-          }
-
-          const url = URL.createObjectURL(blob);
-          setPdfUrl(url);
+          setPdfUrl(URL.createObjectURL(blob));
         }
       } catch {
         if (!isCancelled) {
@@ -59,7 +53,7 @@ export const PrintPreview = ({ invitationId, config }: PrintPreviewProps) => {
     };
   }, [invitationId, config]);
 
-  // 컴포넌트 언마운트 시 URL 해제
+  // URL 해제는 이 effect 한 곳에서만 한다: 새 URL로 바뀌면 이전 URL을, 언마운트되면 마지막 URL을 해제
   useEffect(() => {
     return () => {
       if (pdfUrl) {

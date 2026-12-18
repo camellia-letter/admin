@@ -1,4 +1,4 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense } from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -10,19 +10,19 @@ import { theme } from '@/styles/theme';
 import { AuthProvider } from './components/AuthProvider';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { PageSkeleton } from './components/Skeleton';
+import {
+  Dashboard,
+  Editor,
+  Settings,
+  PrintDesignEditor,
+  PrintInvitationsList,
+  Users,
+} from './lazyPages';
 import 'dayjs/locale/ko';
 
 import '@mantine/core/styles.css';
 import '@mantine/notifications/styles.css';
 import '@mantine/dates/styles.css';
-
-// Lazy load pages for code splitting
-const Dashboard = lazy(() => import('./pages/Dashboard'));
-const Editor = lazy(() => import('./pages/Editor'));
-const Settings = lazy(() => import('./pages/Settings'));
-const PrintDesignEditor = lazy(() => import('./pages/PrintDesignEditor'));
-const PrintInvitationsList = lazy(() => import('./pages/PrintInvitationsList'));
-const Users = lazy(() => import('./pages/Users'));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -46,7 +46,12 @@ const queryClient = new QueryClient({
   },
 });
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
+const rootElement = document.getElementById('root');
+if (!rootElement) {
+  throw new Error('index.html에 #root 요소가 없습니다');
+}
+
+ReactDOM.createRoot(rootElement).render(
   <React.StrictMode>
     <ErrorBoundary>
       <MantineProvider theme={theme}>

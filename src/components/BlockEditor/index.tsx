@@ -33,6 +33,7 @@ import {
 
 interface BlockEditorProps {
   blocks: InvitationBlock[];
+  /** 블록 상태가 바뀔 때마다 호출된다. 렌더마다 새로 만들지 말고 useCallback으로 고정해 넘긴다 */
   onChange: (blocks: InvitationBlock[]) => void;
 }
 
@@ -208,7 +209,7 @@ export const BlockEditor = ({ blocks, onChange }: BlockEditorProps) => {
     const newBlocks = buildBlocks();
     prevBlocksRef.current = newBlocks;
     onChange(newBlocks);
-  }, [enabledBlocks, blockData, blockOrder]);
+  }, [buildBlocks, onChange]);
 
   // 상태를 히스토리에 저장
   const saveToHistory = useCallback(() => {
