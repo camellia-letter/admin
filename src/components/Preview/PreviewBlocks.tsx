@@ -58,7 +58,7 @@ export function PreviewHeaderBlock({
         <Title
           order={1}
           ta="center"
-          style={{ color: theme.colors.text, fontFamily: 'var(--font-noto-serif), serif' }}
+          style={{ color: theme.colors.text, fontFamily: theme.fontFamily }}
         >
           {groomName} & {brideName}
         </Title>

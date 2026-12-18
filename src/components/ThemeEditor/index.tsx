@@ -55,8 +55,7 @@ const FONT_OPTIONS: { value: FontFamily; label: string; fontFamily: string }[] =
   {
     value: 'pretendard',
     label: '프리텐다드',
-    fontFamily:
-      "'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif",
+    fontFamily: "Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif",
   },
   { value: 'noto-serif', label: '노토 세리프', fontFamily: "'Noto Serif KR', serif" },
   { value: 'gowun-batang', label: '고운 바탕', fontFamily: "'Gowun Batang', serif" },
@@ -64,7 +63,7 @@ const FONT_OPTIONS: { value: FontFamily; label: string; fontFamily: string }[] =
   {
     value: 'cafe24-surround',
     label: '카페24 써라운드',
-    fontFamily: "'Cafe24Surround', sans-serif",
+    fontFamily: "'Cafe24 Ssurround', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif",
   },
 ];
 

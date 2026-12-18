@@ -12,12 +12,11 @@ export function withAlpha(color: string, alpha: number): string {
 
 // 폰트 패밀리 CSS 값 매핑
 export const FONT_FAMILY_MAP: Record<FontFamily, string> = {
-  pretendard:
-    "'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif",
+  pretendard: "Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif",
   'noto-serif': "'Noto Serif KR', serif",
   'gowun-batang': "'Gowun Batang', serif",
   'nanum-myeongjo': "'Nanum Myeongjo', serif",
-  'cafe24-surround': "'Cafe24Surround', sans-serif",
+  'cafe24-surround': "'Cafe24 Ssurround', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif",
 };
 
 // 모서리 둥글기 CSS 값 매핑
