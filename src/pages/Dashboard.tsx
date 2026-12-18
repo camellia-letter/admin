@@ -13,6 +13,7 @@ import {
   Badge,
   ActionIcon,
   Center,
+  VisuallyHidden,
 } from '@mantine/core';
 import {
   IconTrash,
@@ -22,6 +23,11 @@ import {
   IconShare,
   IconCopy,
   IconCheck,
+  IconAlertTriangle,
+  IconPlus,
+  IconHeart,
+  IconCalendar,
+  IconMapPin,
 } from '@tabler/icons-react';
 import { useInvitations, useDeleteInvitation, useCreateInvitation } from '@/hooks/useInvitations';
 import { InvitationCardSkeleton, StatsSkeleton } from '@/components/Skeleton';
@@ -35,7 +41,7 @@ const StatsModal = lazy(() => import('@/components/StatsModal').then((m) => ({ d
 export default function Dashboard() {
   const navigate = useNavigate();
   const user = useAuthStore((state) => state.user);
-  const { data: invitations, isLoading, error } = useInvitations();
+  const { data: invitations, isLoading, error, refetch, isRefetching } = useInvitations();
   const { mutate: createInvitation, isPending: isCreating } = useCreateInvitation();
   const { addToast } = useToast();
 
@@ -92,7 +98,7 @@ export default function Dashboard() {
       >
         <Stack gap="lg">
           {!user && (
-            <Alert color="yellow" title="⚠️ 로그인 정보가 없습니다">
+            <Alert color="yellow" title="로그인 정보가 없습니다" icon={<IconAlertTriangle />}>
               Web 앱에서 로그인 후 다시 시도해주세요. (토큰이 URL에 포함되어야 합니다)
             </Alert>
           )}
@@ -103,8 +109,9 @@ export default function Dashboard() {
               color="pink"
               aria-label="새 청첩장 만들기"
               loading={isCreating}
+              leftSection={<IconPlus size={16} />}
             >
-              + 새 청첩장
+              새 청첩장
             </Button>
           </Flex>
 
@@ -118,13 +125,11 @@ export default function Dashboard() {
 
           {error && (
             <Card shadow="sm" padding="lg">
-              <Stack gap="xs" align="center">
-                <Text c="red" ta="center">
-                  데이터를 불러오는데 실패했습니다.
-                </Text>
-                <Text c="dimmed" size="sm" ta="center">
-                  API 서버가 실행 중인지 확인해주세요.
-                </Text>
+              <Stack gap="sm" align="center">
+                <Text ta="center">청첩장 목록을 불러오지 못했어요.</Text>
+                <Button variant="default" onClick={() => refetch()} loading={isRefetching}>
+                  다시 시도
+                </Button>
               </Stack>
             </Card>
           )}
@@ -220,7 +225,7 @@ const InvitationCard = memo(({ invitation }: { invitation: Invitation }) => {
         </ActionIcon>
 
         <Group gap="xs" mb="md" pr={32}>
-          <Text size="lg">💒</Text>
+          <IconHeart size={20} color="var(--mantine-color-dimmed)" aria-hidden="true" />
           <Title order={3} size="h4">
             {cardTitle}
           </Title>
@@ -228,19 +233,15 @@ const InvitationCard = memo(({ invitation }: { invitation: Invitation }) => {
 
         <Stack component="dl" gap="xs">
           <Group gap="xs">
-            <Text size="sm" component="dt" visually-hidden="true">
-              예식 일자
-            </Text>
-            <span aria-hidden="true">📅</span>
+            <VisuallyHidden component="dt">예식 일자</VisuallyHidden>
+            <IconCalendar size={16} color="var(--mantine-color-dimmed)" aria-hidden="true" />
             <Text size="sm" c="dimmed" component="dd">
               {formattedDate}
             </Text>
           </Group>
           <Group gap="xs">
-            <Text size="sm" component="dt" visually-hidden="true">
-              예식장
-            </Text>
-            <span aria-hidden="true">📍</span>
+            <VisuallyHidden component="dt">예식장</VisuallyHidden>
+            <IconMapPin size={16} color="var(--mantine-color-dimmed)" aria-hidden="true" />
             <Text size="sm" c="dimmed" component="dd">
               {invitation.venue}
             </Text>

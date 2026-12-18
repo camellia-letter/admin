@@ -15,7 +15,7 @@ import {
   Loader,
 } from '@mantine/core';
 import { DateTimePicker } from '@mantine/dates';
-import { IconArrowLeft, IconEye } from '@tabler/icons-react';
+import { IconArrowLeft, IconEye, IconCheck } from '@tabler/icons-react';
 import { useInvitation, useUpdateInvitation } from '@/hooks/useInvitations';
 import { checkSlugAvailability, suggestSlug } from '@/api/invitations';
 import type {
@@ -407,9 +407,12 @@ export default function Editor() {
                     {!slugStatus.checking &&
                       slugStatus.available === true &&
                       formData.slug !== invitation?.slug && (
-                        <Text size="xs" c="green">
-                          ✓ {slugStatus.message}
-                        </Text>
+                        <Group gap={4}>
+                          <IconCheck size={14} color="var(--mantine-color-green-filled)" aria-hidden="true" />
+                          <Text size="xs" c="green">
+                            {slugStatus.message}
+                          </Text>
+                        </Group>
                       )}
                     {formData.slug &&
                       !slugStatus.checking &&
