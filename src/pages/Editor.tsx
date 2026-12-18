@@ -27,6 +27,7 @@ import { BlockEditor } from '@/components/BlockEditor';
 import { ThemeEditor } from '@/components/ThemeEditor';
 import { InvitationPreview } from '@/components/Preview';
 import { GuestbookManagement } from '@/components/GuestbookManagement';
+import { SnapGallery } from '@/components/SnapGallery';
 import { RsvpManagement } from '@/components/RsvpManagement';
 import { useToast } from '@/hooks/useNotifications';
 
@@ -512,6 +513,7 @@ export default function Editor() {
           <Stack gap="lg">
             <GuestbookManagement invitationId={id || ''} />
             <RsvpManagement invitationId={id || ''} />
+            <SnapGallery invitationId={id || ''} />
           </Stack>
         </Stack>
 
