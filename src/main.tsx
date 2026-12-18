@@ -6,7 +6,7 @@ import { MantineProvider, Flex, Stack, Title, Text, Button, Group, Anchor } from
 import { Notifications } from '@mantine/notifications';
 import { DatesProvider } from '@mantine/dates';
 import { IconAlertTriangle } from '@tabler/icons-react';
-import { theme } from '@/styles/theme';
+import { cssVariablesResolver, theme } from '@/styles/theme';
 import { AuthProvider } from './components/AuthProvider';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { PageSkeleton } from './components/Skeleton';
@@ -54,7 +54,7 @@ if (!rootElement) {
 ReactDOM.createRoot(rootElement).render(
   <React.StrictMode>
     <ErrorBoundary>
-      <MantineProvider theme={theme}>
+      <MantineProvider theme={theme} cssVariablesResolver={cssVariablesResolver}>
         <DatesProvider settings={{ locale: 'ko', firstDayOfWeek: 0, weekendDays: [0, 6] }}>
           <Notifications />
           <QueryClientProvider client={queryClient}>
