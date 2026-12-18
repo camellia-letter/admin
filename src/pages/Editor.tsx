@@ -37,14 +37,13 @@ interface DeviceConfig {
   name: string;
   width: number;
   height: number;
-  borderRadius: string;
 }
 
 const DEVICE_PRESETS: Record<DevicePreset, DeviceConfig> = {
-  'iphone-se': { name: 'iPhone SE', width: 320, height: 568, borderRadius: '2rem' },
-  'iphone-14': { name: 'iPhone 14', width: 390, height: 844, borderRadius: '2.5rem' },
-  'galaxy-s21': { name: 'Galaxy S21', width: 360, height: 800, borderRadius: '2rem' },
-  'ipad-mini': { name: 'iPad mini', width: 768, height: 1024, borderRadius: '1.5rem' },
+  'iphone-se': { name: 'iPhone SE', width: 320, height: 568 },
+  'iphone-14': { name: 'iPhone 14', width: 390, height: 844 },
+  'galaxy-s21': { name: 'Galaxy S21', width: 360, height: 800 },
+  'ipad-mini': { name: 'iPad mini', width: 768, height: 1024 },
 };
 
 export default function Editor() {
@@ -56,7 +55,6 @@ export default function Editor() {
 
   const [showPreview, setShowPreview] = useState(true);
   const [selectedDevice, setSelectedDevice] = useState<DevicePreset>('iphone-14');
-  const [isDarkMode, setIsDarkMode] = useState(false);
   const [formData, setFormData] = useState<UpdateInvitationDto>({
     groomName: '',
     brideName: '',
@@ -536,29 +534,12 @@ export default function Editor() {
             {/* Preview Header */}
             <Paper p="md" withBorder>
               <Stack gap="sm">
-                <Flex justify="space-between" align="center">
-                  <Text size="sm" fw={500} c="dimmed">
-                    실시간 미리보기
-                  </Text>
-                  <Flex align="center" gap="xs">
-                    <span
-                      style={{
-                        width: 8,
-                        height: 8,
-                        borderRadius: '50%',
-                        backgroundColor: 'var(--mantine-color-green-4)',
-                      }}
-                    ></span>
-                    <Text size="xs" c="dimmed">
-                      실시간 반영
-                    </Text>
-                  </Flex>
-                </Flex>
+                <Text size="sm" fw={500} c="dimmed">
+                  실시간 미리보기
+                </Text>
 
-                {/* Device & Dark Mode Controls */}
-                <Flex justify="space-between" align="center" gap="md">
-                  {/* Device Selector */}
-                  <Group gap="xs">
+                {/* Device Selector */}
+                <Group gap="xs">
                     {(Object.keys(DEVICE_PRESETS) as DevicePreset[]).map((device) => (
                       <Button
                         key={device}
@@ -571,72 +552,24 @@ export default function Editor() {
                         {DEVICE_PRESETS[device].name}
                       </Button>
                     ))}
-                  </Group>
-
-                  {/* Dark Mode Toggle */}
-                  <Button
-                    size="xs"
-                    variant={isDarkMode ? 'filled' : 'light'}
-                    color={isDarkMode ? 'dark' : 'gray'}
-                    onClick={() => setIsDarkMode(!isDarkMode)}
-                    title={isDarkMode ? '라이트 모드로 전환' : '다크 모드로 전환'}
-                  >
-                    {isDarkMode ? '다크' : '라이트'}
-                  </Button>
-                </Flex>
+                </Group>
               </Stack>
             </Paper>
 
-            {/* Phone Frame */}
+            {/* 기기 폭 미리보기 */}
             <Flex style={{ flex: 1, overflow: 'auto' }} p="md" align="flex-start" justify="center">
               <Paper
-                shadow="xl"
+                withBorder
+                radius="md"
                 style={{
                   width: DEVICE_PRESETS[selectedDevice].width,
                   height: DEVICE_PRESETS[selectedDevice].height,
-                  borderRadius: DEVICE_PRESETS[selectedDevice].borderRadius,
                   maxHeight: 'calc(100% - 2rem)',
-                  border: '4px solid var(--mantine-color-gray-8)',
-                  overflow: 'hidden',
-                  display: 'flex',
-                  flexDirection: 'column',
+                  overflowY: 'auto',
+                  flexShrink: 0,
                 }}
               >
-                {/* Phone Notch */}
-                <Flex h={24} bg="gray.8" align="center" justify="center" style={{ flexShrink: 0 }}>
-                  <div
-                    style={{
-                      width: 80,
-                      height: 16,
-                      backgroundColor: 'black',
-                      borderRadius: '0 0 12px 12px',
-                    }}
-                  ></div>
-                </Flex>
-
-                {/* Preview Content */}
-                <div
-                  style={{
-                    flex: 1,
-                    overflowY: 'auto',
-                    filter: isDarkMode ? 'invert(1) hue-rotate(180deg)' : 'none',
-                    minHeight: 0,
-                  }}
-                >
-                  <InvitationPreview formData={formData} />
-                </div>
-
-                {/* Phone Bottom Bar */}
-                <Flex h={20} bg="gray.8" align="center" justify="center" style={{ flexShrink: 0 }}>
-                  <div
-                    style={{
-                      width: 96,
-                      height: 4,
-                      backgroundColor: 'var(--mantine-color-gray-6)',
-                      borderRadius: 9999,
-                    }}
-                  ></div>
-                </Flex>
+                <InvitationPreview formData={formData} />
               </Paper>
             </Flex>
 
