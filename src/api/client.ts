@@ -48,11 +48,12 @@ apiClient.interceptors.response.use(
     // 재시도 로직 (네트워크 에러 또는 5xx 에러)
     if (config && parsedError.isRetryable && !config._retry) {
       config._retry = true;
-      config._retryCount = (config._retryCount || 0) + 1;
+      const retryCount = (config._retryCount || 0) + 1;
+      config._retryCount = retryCount;
 
-      if (config._retryCount <= 2) {
+      if (retryCount <= 2) {
         // 최대 2회 재시도
-        await new Promise((resolve) => setTimeout(resolve, 1000 * config._retryCount!));
+        await new Promise((resolve) => setTimeout(resolve, 1000 * retryCount));
         return apiClient(config);
       }
     }
