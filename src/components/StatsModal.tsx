@@ -1,5 +1,8 @@
-import { Card, Text, SimpleGrid, Button, Box, Group, Stack, Tabs, Table, Pagination, VisuallyHidden } from '@mantine/core';
+import { Card, Text, SimpleGrid, Button, Box, Divider, Group, Stack, Tabs, Table, Pagination } from '@mantine/core';
+import { IconEye, IconMessage, IconShare, IconUsers } from '@tabler/icons-react';
+import type { IconProps } from '@tabler/icons-react';
 import { useState } from 'react';
+import type { ComponentType } from 'react';
 import { useInvitationStats } from '@/hooks/useInvitations';
 import { StatsSkeleton } from '@/components/Skeleton';
 import { AppDialog } from '@/components/ui/AppDialog';
@@ -47,83 +50,35 @@ export const StatsModal = ({ isOpen, onClose, invitation }: StatsModalProps) => 
           {isLoading ? (
             <StatsSkeleton />
           ) : stats ? (
-            <Stack gap="lg">
-              <SimpleGrid cols={2}>
-                <StatCard icon="👁️" label="총 조회수" value={stats.viewCount} color="blue" />
-                <StatCard icon="📤" label="공유 횟수" value={stats.shareCount} color="green" />
+            <Card withBorder padding="lg" radius="lg">
+              <Stack component="dl" gap="sm" m={0}>
+                <StatRow icon={IconEye} label="조회" value={stats.viewCount} />
+                <StatRow icon={IconShare} label="공유" value={stats.shareCount} />
+                <StatRow icon={IconMessage} label="방명록" value={stats.guestbookCount} />
+                <StatRow icon={IconUsers} label="참석 여부 응답" value={stats.rsvpStats.total} />
+              </Stack>
+
+              <Divider my="md" />
+
+              <SimpleGrid component="dl" cols={3} m={0} aria-label="참석 여부 응답 내역">
+                <RsvpCount label="참석" value={stats.rsvpStats.attending} color="var(--cl-color-leaf)" />
+                <RsvpCount
+                  label="불참"
+                  value={stats.rsvpStats.notAttending}
+                  color="var(--mantine-color-camellia-6)"
+                />
+                <RsvpCount label="미정" value={stats.rsvpStats.undecided} color="var(--cl-color-ink-muted)" />
               </SimpleGrid>
 
-          <Card padding="md" bg="violet.0">
-            <Group gap="xs" mb="xs">
-              <span aria-hidden="true">📝</span>
-              <Text size="sm" c="violet.6" fw={500}>
-                방명록
-              </Text>
-            </Group>
-            <Text size="xl" fw={700} c="violet.7">
-              <VisuallyHidden>방명록 수: </VisuallyHidden>
-              {stats.guestbookCount}개
-            </Text>
-          </Card>
-
-          <Card padding="md" bg="gray.0">
-            <Group gap="xs" mb="md">
-              <span aria-hidden="true">📋</span>
-              <Text size="sm" c="gray.6" fw={500}>
-                참석 여부 (RSVP)
-              </Text>
-            </Group>
-
-            <SimpleGrid cols={3} mb="md">
-              <Box ta="center">
-                <Text size="xl" fw={700} c="teal.6">
-                  <VisuallyHidden>참석 예정: </VisuallyHidden>
-                  {stats.rsvpStats.attending}
-                </Text>
-                <Text size="xs" c="dimmed">
-                  참석
-                </Text>
-              </Box>
-              <Box ta="center">
-                <Text size="xl" fw={700} c="red.5">
-                  <VisuallyHidden>불참 예정: </VisuallyHidden>
-                  {stats.rsvpStats.notAttending}
-                </Text>
-                <Text size="xs" c="dimmed">
-                  불참
-                </Text>
-              </Box>
-              <Box ta="center">
-                <Text size="xl" fw={700} c="gray.4">
-                  <VisuallyHidden>미정: </VisuallyHidden>
-                  {stats.rsvpStats.undecided}
-                </Text>
-                <Text size="xs" c="dimmed">
-                  미정
-                </Text>
-              </Box>
-            </SimpleGrid>
-
-            <Box pt="md" style={{ borderTop: '1px solid var(--mantine-color-gray-2)' }}>
-              <Group justify="space-between" mb="xs">
-                <Text size="sm" c="dimmed">
-                  총 응답 수
-                </Text>
-                <Text size="sm" fw={500}>
-                  {stats.rsvpStats.total}명
-                </Text>
-              </Group>
-              <Group justify="space-between">
-                <Text size="sm" c="dimmed">
+              <Group component="dl" justify="space-between" m={0} pt="md">
+                <Text component="dt" size="sm" c="dimmed">
                   예상 참석 인원
                 </Text>
-                <Text size="sm" fw={700} c="pink.6">
-                  {stats.rsvpStats.totalGuests}명
+                <Text component="dd" m={0} size="sm" fw={600} c="var(--cl-color-ink)">
+                  {stats.rsvpStats.totalGuests.toLocaleString()}명
                 </Text>
               </Group>
-            </Box>
-          </Card>
-        </Stack>
+            </Card>
       ) : (
         <Box ta="center" py="xl">
           <Text c="dimmed">통계를 불러올 수 없습니다.</Text>
@@ -175,29 +130,37 @@ export const StatsModal = ({ isOpen, onClose, invitation }: StatsModalProps) => 
   );
 }
 
-const StatCard = ({
-  icon,
-  label,
-  value,
-  color,
-}: {
-  icon: string;
+interface StatRowProps {
+  icon: ComponentType<IconProps>;
   label: string;
   value: number;
-  color: 'blue' | 'green';
-}) => {
+}
+
+const StatRow = ({ icon: Icon, label, value }: StatRowProps) => {
   return (
-    <Card padding="md" bg={color === 'blue' ? 'blue.0' : 'green.0'}>
-      <Group gap="xs" mb="xs">
-        <span aria-hidden="true">{icon}</span>
-        <Text size="sm" c={color === 'blue' ? 'blue.6' : 'green.6'} fw={500}>
+    <Group justify="space-between" wrap="nowrap">
+      <Group component="dt" gap={8} wrap="nowrap">
+        <Icon size={16} stroke={1.8} color="var(--cl-color-ink-muted)" aria-hidden />
+        <Text span size="sm" c="dimmed">
           {label}
         </Text>
       </Group>
-      <Text size="xl" fw={700} c={color === 'blue' ? 'blue.7' : 'green.7'}>
-        <VisuallyHidden>{label}: </VisuallyHidden>
+      <Text component="dd" m={0} fw={600} c="var(--cl-color-ink)">
         {value.toLocaleString()}
       </Text>
-    </Card>
+    </Group>
+  );
+};
+
+const RsvpCount = ({ label, value, color }: { label: string; value: number; color: string }) => {
+  return (
+    <Box>
+      <Text component="dt" size="xs" c="dimmed">
+        {label}
+      </Text>
+      <Text component="dd" m={0} size="lg" fw={600} c={color}>
+        {value.toLocaleString()}
+      </Text>
+    </Box>
   );
 };
