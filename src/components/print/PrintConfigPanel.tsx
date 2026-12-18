@@ -7,6 +7,7 @@ import type {
   QRCodeSize,
   QRCodePosition,
 } from '@camellia-letter/shared-types';
+import { PRINT_CUSTOM_FONTS, isPrintCustomFont } from '@camellia-letter/shared-types';
 import {
   Stack,
   Paper,
@@ -19,7 +20,6 @@ import {
   Text,
   Box,
 } from '@mantine/core';
-import { PRINT_CUSTOM_FONTS, isPrintCustomFont } from './printFonts';
 
 // '없음'도 목록에서 고를 수 있게 폰트 이름과 겹치지 않는 값을 둔다. 저장할 때는 undefined로 바꾼다
 const THEME_FONT_VALUE = '__theme__';
