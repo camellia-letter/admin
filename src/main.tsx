@@ -53,7 +53,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
         <DatesProvider settings={{ locale: 'ko', firstDayOfWeek: 0, weekendDays: [0, 6] }}>
           <Notifications />
           <QueryClientProvider client={queryClient}>
-            <BrowserRouter>
+            <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
               <AuthProvider>
                 <Suspense fallback={<PageSkeleton />}>
                   <Routes>
