@@ -81,9 +81,10 @@ describe('AuthProvider', () => {
     renderAt(`/?jwt=${createJwt('user-1')}`);
 
     await waitFor(() => {
-      expect(screen.getByTestId('pathname')).toHaveTextContent('/');
+      expect(useAuthStore.getState().token).toBeNull();
     });
-    expect(useAuthStore.getState().token).toBeNull();
+    expect(apiClient.get).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('pathname')).toHaveTextContent('/');
     expect(useAuthStore.getState().user).toBeNull();
   });
 });
