@@ -34,7 +34,13 @@ import { InvitationCardSkeleton, StatsSkeleton } from '@/components/Skeleton';
 import { useAuthStore } from '@/store/authStore';
 import { useToast } from '@/hooks/useNotifications';
 import { AppAlertDialog } from '@/components/ui/AppAlertDialog';
+import { CreateInvitationModal } from '@/components/CreateInvitationModal';
+import type { CreateInvitationValues } from '@/components/CreateInvitationModal';
 import type { Invitation } from '@camellia-letter/shared-types';
+
+// api가 예식장 이름·주소를 빈 값으로 받지 않아, 편집 화면에서 채우기 전까지 미정임을 드러내는 값으로 저장한다
+const VENUE_PENDING = '예식장 미정';
+const VENUE_ADDRESS_PENDING = '예식장 주소 미정';
 
 const StatsModal = lazy(() => import('@/components/StatsModal').then((m) => ({ default: m.StatsModal })));
 
@@ -44,18 +50,18 @@ export default function Dashboard() {
   const { data: invitations, isLoading, error, refetch, isRefetching } = useInvitations();
   const { mutate: createInvitation, isPending: isCreating } = useCreateInvitation();
   const { addToast } = useToast();
+  const [showCreateModal, setShowCreateModal] = useState(false);
 
-  const handleCreateInvitation = () => {
+  const handleCreateInvitation = (values: CreateInvitationValues) => {
     createInvitation(
       {
-        groomName: '신랑',
-        brideName: '신부',
-        weddingDate: new Date().toISOString(),
-        venue: '예식장',
-        venueAddress: '예식장 주소',
+        ...values,
+        venue: VENUE_PENDING,
+        venueAddress: VENUE_ADDRESS_PENDING,
       },
       {
         onSuccess: (invitation) => {
+          setShowCreateModal(false);
           navigate(`/editor/${invitation.id}`);
         },
         onError: () => {
@@ -105,7 +111,7 @@ export default function Dashboard() {
 
           <Flex w="100%" justify="flex-end" align="center">
             <Button
-              onClick={handleCreateInvitation}
+              onClick={() => setShowCreateModal(true)}
               color="pink"
               aria-label="새 청첩장 만들기"
               loading={isCreating}
@@ -161,6 +167,13 @@ export default function Dashboard() {
           )}
         </Stack>
       </Flex>
+
+      <CreateInvitationModal
+        opened={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        onSubmit={handleCreateInvitation}
+        loading={isCreating}
+      />
     </Stack>
   );
 }
