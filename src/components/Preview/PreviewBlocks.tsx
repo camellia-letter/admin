@@ -7,6 +7,17 @@ import type {
   HeaderBlockData,
 } from '@camellia-letter/shared-types';
 import { Container, Stack, Text, Box, Flex, Divider, Title, Paper, SimpleGrid, AspectRatio } from '@mantine/core';
+import {
+  IconBus,
+  IconBusStop,
+  IconCamera,
+  IconCar,
+  IconMapPin,
+  IconParking,
+  IconPhoto,
+  IconTrain,
+  type Icon,
+} from '@tabler/icons-react';
 import { withAlpha } from './themeUtils';
 import { useEffect, useRef, useState } from 'react';
 
@@ -47,7 +58,7 @@ export function PreviewHeaderBlock({
         <Title
           order={1}
           ta="center"
-          style={{ color: theme.colors.text, fontFamily: 'var(--font-noto-serif), serif' }}
+          style={{ color: theme.colors.text, fontFamily: theme.fontFamily }}
         >
           {groomName} & {brideName}
         </Title>
@@ -427,13 +438,16 @@ export function PreviewAccountBlock({
 }
 
 // Transport Block
-const transportIcons: Record<TransportType, string> = {
-  subway: '🚇',
-  bus: '🚌',
-  car: '🚗',
-  shuttle: '🚐',
-  other: '📍',
+const transportIcons: Record<TransportType, Icon> = {
+  subway: IconTrain,
+  bus: IconBus,
+  car: IconCar,
+  shuttle: IconBusStop,
+  other: IconMapPin,
 };
+
+const TRANSPORT_ICON_SIZE = 20;
+const TRANSPORT_ICON_STROKE = 1.8;
 
 export function PreviewTransportBlock({
   data,
@@ -475,7 +489,7 @@ export function PreviewTransportBlock({
         {hasItems && (
           <Stack gap="md">
             {items.map((item, index) => {
-              const icon = transportIcons[item.type] || transportIcons.other;
+              const TransportIcon = transportIcons[item.type] || transportIcons.other;
               const itemColors = getTransportColor(item.type);
 
               return (
@@ -489,7 +503,13 @@ export function PreviewTransportBlock({
                   }}
                 >
                   <Flex gap="md" align="flex-start">
-                    <Text size="xl">{icon}</Text>
+                    <TransportIcon
+                      size={TRANSPORT_ICON_SIZE}
+                      stroke={TRANSPORT_ICON_STROKE}
+                      color={theme.colors.primary}
+                      aria-hidden
+                      style={{ flexShrink: 0, marginTop: 2 }}
+                    />
                     <Stack gap={4} style={{ flex: 1, minWidth: 0 }}>
                       <Text fw={600} style={{ color: theme.colors.text }}>
                         {item.title}
@@ -517,7 +537,13 @@ export function PreviewTransportBlock({
             }}
           >
             <Flex gap="md" align="flex-start">
-              <Text size="xl">🅿️</Text>
+              <IconParking
+                size={TRANSPORT_ICON_SIZE}
+                stroke={TRANSPORT_ICON_STROKE}
+                color={theme.colors.primary}
+                aria-hidden
+                style={{ flexShrink: 0, marginTop: 2 }}
+              />
               <Stack gap={4} style={{ flex: 1, minWidth: 0 }}>
                 <Text fw={600} style={{ color: theme.colors.text }}>
                   주차 안내
@@ -664,9 +690,9 @@ export function PreviewRsvpBlock({ data, theme }: { data: RsvpBlockData; theme: 
                 </Text>
                 <SimpleGrid cols={3} spacing="sm">
                   {[
-                    { label: '참석', emoji: '😊', selected: true },
-                    { label: '불참', emoji: '😢', selected: false },
-                    { label: '미정', emoji: '🤔', selected: false },
+                    { label: '참석', selected: true },
+                    { label: '불참', selected: false },
+                    { label: '미정', selected: false },
                   ].map((option, index) => (
                     <Paper
                       key={index}
@@ -678,12 +704,14 @@ export function PreviewRsvpBlock({ data, theme }: { data: RsvpBlockData; theme: 
                         borderRadius: theme.borderRadius,
                       }}
                     >
-                      <Stack gap={4} align="center">
-                        <Text fz={24}>{option.emoji}</Text>
-                        <Text size="sm" style={{ color: theme.colors.text }}>
-                          {option.label}
-                        </Text>
-                      </Stack>
+                      <Text
+                        size="sm"
+                        ta="center"
+                        fw={option.selected ? 600 : 400}
+                        style={{ color: theme.colors.text }}
+                      >
+                        {option.label}
+                      </Text>
                     </Paper>
                   ))}
                 </SimpleGrid>
@@ -762,7 +790,7 @@ export function PreviewHeroBlock({
             style={{ backgroundColor: withAlpha(theme.colors.secondary, 0.1), minHeight: 300 }}
           >
             <Stack gap={8} align="center">
-              <Text fz={36} lh={1}>🖼️</Text>
+              <IconPhoto size={36} stroke={1.5} color={theme.colors.text} opacity={0.4} aria-hidden />
               <Text size="xs" ta="center" style={{ color: theme.colors.text, opacity: 0.5 }}>
                 메인 이미지를 추가하세요
               </Text>
@@ -960,7 +988,7 @@ export function PreviewSnapUploadBlock({
                 }}
               >
                 <Stack gap="xs" align="center">
-                  <Text size="xl">📸</Text>
+                  <IconCamera size={24} stroke={1.8} color={theme.colors.primary} aria-hidden />
                   <Text size="xs" ta="center" style={{ color: theme.colors.text, opacity: 0.7 }}>
                     {description}
                   </Text>

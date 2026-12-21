@@ -13,6 +13,7 @@ import {
   Badge,
   ActionIcon,
   Center,
+  VisuallyHidden,
 } from '@mantine/core';
 import {
   IconTrash,
@@ -22,34 +23,45 @@ import {
   IconShare,
   IconCopy,
   IconCheck,
+  IconAlertTriangle,
+  IconPlus,
+  IconHeart,
+  IconCalendar,
+  IconMapPin,
 } from '@tabler/icons-react';
 import { useInvitations, useDeleteInvitation, useCreateInvitation } from '@/hooks/useInvitations';
 import { InvitationCardSkeleton, StatsSkeleton } from '@/components/Skeleton';
 import { useAuthStore } from '@/store/authStore';
 import { useToast } from '@/hooks/useNotifications';
 import { AppAlertDialog } from '@/components/ui/AppAlertDialog';
+import { CreateInvitationModal } from '@/components/CreateInvitationModal';
+import type { CreateInvitationValues } from '@/components/CreateInvitationModal';
 import type { Invitation } from '@camellia-letter/shared-types';
+
+// api가 예식장 이름·주소를 빈 값으로 받지 않아, 편집 화면에서 채우기 전까지 미정임을 드러내는 값으로 저장한다
+const VENUE_PENDING = '예식장 미정';
+const VENUE_ADDRESS_PENDING = '예식장 주소 미정';
 
 const StatsModal = lazy(() => import('@/components/StatsModal').then((m) => ({ default: m.StatsModal })));
 
 export default function Dashboard() {
   const navigate = useNavigate();
   const user = useAuthStore((state) => state.user);
-  const { data: invitations, isLoading, error } = useInvitations();
+  const { data: invitations, isLoading, error, refetch, isRefetching } = useInvitations();
   const { mutate: createInvitation, isPending: isCreating } = useCreateInvitation();
   const { addToast } = useToast();
+  const [showCreateModal, setShowCreateModal] = useState(false);
 
-  const handleCreateInvitation = () => {
+  const handleCreateInvitation = (values: CreateInvitationValues) => {
     createInvitation(
       {
-        groomName: '신랑',
-        brideName: '신부',
-        weddingDate: new Date().toISOString(),
-        venue: '예식장',
-        venueAddress: '예식장 주소',
+        ...values,
+        venue: VENUE_PENDING,
+        venueAddress: VENUE_ADDRESS_PENDING,
       },
       {
         onSuccess: (invitation) => {
+          setShowCreateModal(false);
           navigate(`/editor/${invitation.id}`);
         },
         onError: () => {
@@ -92,19 +104,20 @@ export default function Dashboard() {
       >
         <Stack gap="lg">
           {!user && (
-            <Alert color="yellow" title="⚠️ 로그인 정보가 없습니다">
+            <Alert color="yellow" title="로그인 정보가 없습니다" icon={<IconAlertTriangle />}>
               Web 앱에서 로그인 후 다시 시도해주세요. (토큰이 URL에 포함되어야 합니다)
             </Alert>
           )}
 
           <Flex w="100%" justify="flex-end" align="center">
             <Button
-              onClick={handleCreateInvitation}
+              onClick={() => setShowCreateModal(true)}
               color="pink"
               aria-label="새 청첩장 만들기"
               loading={isCreating}
+              leftSection={<IconPlus size={16} />}
             >
-              + 새 청첩장
+              새 청첩장
             </Button>
           </Flex>
 
@@ -118,13 +131,11 @@ export default function Dashboard() {
 
           {error && (
             <Card shadow="sm" padding="lg">
-              <Stack gap="xs" align="center">
-                <Text c="red" ta="center">
-                  데이터를 불러오는데 실패했습니다.
-                </Text>
-                <Text c="dimmed" size="sm" ta="center">
-                  API 서버가 실행 중인지 확인해주세요.
-                </Text>
+              <Stack gap="sm" align="center">
+                <Text ta="center">청첩장 목록을 불러오지 못했어요.</Text>
+                <Button variant="default" onClick={() => refetch()} loading={isRefetching}>
+                  다시 시도
+                </Button>
               </Stack>
             </Card>
           )}
@@ -156,6 +167,13 @@ export default function Dashboard() {
           )}
         </Stack>
       </Flex>
+
+      <CreateInvitationModal
+        opened={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        onSubmit={handleCreateInvitation}
+        loading={isCreating}
+      />
     </Stack>
   );
 }
@@ -220,7 +238,7 @@ const InvitationCard = memo(({ invitation }: { invitation: Invitation }) => {
         </ActionIcon>
 
         <Group gap="xs" mb="md" pr={32}>
-          <Text size="lg">💒</Text>
+          <IconHeart size={20} color="var(--mantine-color-dimmed)" aria-hidden="true" />
           <Title order={3} size="h4">
             {cardTitle}
           </Title>
@@ -228,19 +246,15 @@ const InvitationCard = memo(({ invitation }: { invitation: Invitation }) => {
 
         <Stack component="dl" gap="xs">
           <Group gap="xs">
-            <Text size="sm" component="dt" visually-hidden="true">
-              예식 일자
-            </Text>
-            <span aria-hidden="true">📅</span>
+            <VisuallyHidden component="dt">예식 일자</VisuallyHidden>
+            <IconCalendar size={16} color="var(--mantine-color-dimmed)" aria-hidden="true" />
             <Text size="sm" c="dimmed" component="dd">
               {formattedDate}
             </Text>
           </Group>
           <Group gap="xs">
-            <Text size="sm" component="dt" visually-hidden="true">
-              예식장
-            </Text>
-            <span aria-hidden="true">📍</span>
+            <VisuallyHidden component="dt">예식장</VisuallyHidden>
+            <IconMapPin size={16} color="var(--mantine-color-dimmed)" aria-hidden="true" />
             <Text size="sm" c="dimmed" component="dd">
               {invitation.venue}
             </Text>

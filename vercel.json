@@ -1,8 +1,11 @@
 {
-  "installCommand": "bash setup-npmrc.sh && npm install",
+  "installCommand": "bash setup-npmrc.sh && npm ci",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "framework": "vite",
+  "git": {
+    "deploymentEnabled": false
+  },
   "rewrites": [
     {
       "source": "/(.*)",

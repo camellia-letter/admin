@@ -1,0 +1,112 @@
+# 배포 빌드는 Vercel 서버에서 한다. Vercel의 Secret 환경변수는 vercel pull로 받으면
+# "[SENSITIVE]"라는 글자로 바뀌고, 그대로 빌드하면 NEXT_PUBLIC_·VITE_ 값이 이 글자로 박힌다.
+# Actions에서 만든 빌드 결과물을 배포(--prebuilt)하지 않는다.
+# - pull_request: 미리보기 설정으로 빌드만 검증한다(배포 없음)
+# - push(main): 운영 배포
+# - workflow_dispatch: 고른 브랜치를 미리보기로 배포
+# 비밀값: VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID
+name: Vercel
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  vercel:
+    name: ${{ github.event_name == 'push' && 'Deploy production' || github.event_name == 'workflow_dispatch' && 'Deploy preview' || 'Build check' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: read
+    # 운영 배포는 진행 중인 것을 취소하지 않고 순서대로 처리한다.
+    # PR 빌드 검증과 수동 미리보기는 같은 ref의 이전 실행을 취소한다.
+    concurrency:
+      group: vercel-${{ github.event_name == 'push' && 'production' || format('{0}-{1}', github.event_name, github.ref) }}
+      cancel-in-progress: ${{ github.event_name != 'push' }}
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_CLI_VERSION: '69'
+      VERCEL_ENVIRONMENT: ${{ github.event_name == 'push' && 'production' || 'preview' }}
+      PROD_FLAG: ${{ github.event_name == 'push' && '--prod' || '' }}
+    steps:
+      - name: Check Vercel secrets
+        id: gate
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          missing=()
+          [ -n "$VERCEL_TOKEN" ] || missing+=(VERCEL_TOKEN)
+          [ -n "$VERCEL_ORG_ID" ] || missing+=(VERCEL_ORG_ID)
+          [ -n "$VERCEL_PROJECT_ID" ] || missing+=(VERCEL_PROJECT_ID)
+
+          if [ ${#missing[@]} -eq 0 ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [ "$EVENT_NAME" != "pull_request" ]; then
+            echo "::error title=Vercel secrets missing::${missing[*]} 비밀값이 없어 배포할 수 없습니다. Settings > Secrets and variables > Actions에 등록하세요."
+            exit 1
+          fi
+
+          if [ -n "$HEAD_REPO" ] && [ "$HEAD_REPO" != "$GITHUB_REPOSITORY" ]; then
+            reason="fork PR(${HEAD_REPO})에는 저장소 비밀값이 전달되지 않습니다."
+          else
+            reason="${missing[*]} 비밀값이 등록되지 않았습니다."
+          fi
+          echo "::notice title=Vercel build check skipped::${reason} 빌드 검증을 건너뜁니다."
+          echo "Vercel 빌드 검증을 건너뜀: ${reason}" >> "$GITHUB_STEP_SUMMARY"
+          echo "enabled=false" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v7
+        if: steps.gate.outputs.enabled == 'true'
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        if: steps.gate.outputs.enabled == 'true'
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install Vercel CLI
+        if: steps.gate.outputs.enabled == 'true'
+        run: npm install --global "vercel@${VERCEL_CLI_VERSION}"
+
+      - name: Pull Vercel environment
+        if: steps.gate.outputs.enabled == 'true' && github.event_name == 'pull_request'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: vercel pull --yes --environment="$VERCEL_ENVIRONMENT"
+
+      # installCommand(setup-npmrc.sh)는 NPM_TOKEN으로 GitHub Packages 인증을 한다.
+      # 실행 환경의 NPM_TOKEN이 vercel pull로 받은 값보다 우선하므로
+      # 이 job의 GITHUB_TOKEN(packages: read)을 넘긴다. VERCEL_TOKEN은 넘기지 않는다.
+      - name: Build
+        if: steps.gate.outputs.enabled == 'true' && github.event_name == 'pull_request'
+        env:
+          NPM_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: vercel build
+
+      - name: Deploy
+        if: steps.gate.outputs.enabled == 'true' && github.event_name != 'pull_request'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          url="$(vercel deploy --yes $PROD_FLAG)"
+          {
+            echo "### Vercel ${VERCEL_ENVIRONMENT} 배포"
+            echo ""
+            echo "- 브랜치: \`${REF_NAME}\`"
+            echo "- 커밋: \`${GITHUB_SHA}\`"
+            echo "- URL: ${url}"
+          } >> "$GITHUB_STEP_SUMMARY"

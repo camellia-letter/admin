@@ -7,6 +7,7 @@ import type {
   QRCodeSize,
   QRCodePosition,
 } from '@camellia-letter/shared-types';
+import { PRINT_CUSTOM_FONTS, isPrintCustomFont } from '@camellia-letter/shared-types';
 import {
   Stack,
   Paper,
@@ -19,6 +20,14 @@ import {
   Text,
   Box,
 } from '@mantine/core';
+
+// '없음'도 목록에서 고를 수 있게 폰트 이름과 겹치지 않는 값을 둔다. 저장할 때는 undefined로 바꾼다
+const THEME_FONT_VALUE = '__theme__';
+
+const CUSTOM_FONT_OPTIONS = [
+  { value: THEME_FONT_VALUE, label: '없음(테마 폰트)' },
+  ...PRINT_CUSTOM_FONTS.map((font) => ({ value: font, label: font })),
+];
 
 interface PrintConfigPanelProps {
   config: PrintInvitationConfig;
@@ -238,12 +247,21 @@ export const PrintConfigPanel = ({ config, onChange }: PrintConfigPanelProps) =>
         </Box>
 
         {/* Custom Font Family */}
-        <TextInput
+        <Select
           label="커스텀 폰트 (선택사항)"
-          value={config.customFontFamily || ''}
-          onChange={(e) => updateConfig({ customFontFamily: e.currentTarget.value || undefined })}
-          placeholder="폰트 파일 이름 (예: CustomFont)"
-          description="서버에 업로드된 .ttf 파일 이름을 입력하세요."
+          value={isPrintCustomFont(config.customFontFamily) ? config.customFontFamily : THEME_FONT_VALUE}
+          onChange={(value) =>
+            updateConfig({
+              customFontFamily: value && value !== THEME_FONT_VALUE ? value : undefined,
+            })
+          }
+          data={CUSTOM_FONT_OPTIONS}
+          allowDeselect={false}
+          description={
+            config.customFontFamily && !isPrintCustomFont(config.customFontFamily)
+              ? `저장된 값 '${config.customFontFamily}'은 서버에 없는 폰트라 테마 폰트로 인쇄됩니다.`
+              : '서버에 있는 폰트만 고를 수 있습니다.'
+          }
         />
 
         {/* Custom Font Sizes */}
