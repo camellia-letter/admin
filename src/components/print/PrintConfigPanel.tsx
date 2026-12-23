@@ -32,9 +32,11 @@ const CUSTOM_FONT_OPTIONS = [
 interface PrintConfigPanelProps {
   config: PrintInvitationConfig;
   onChange: (config: PrintInvitationConfig) => void;
+  // 불러올 때 목록 밖이라 지운 저장값
+  removedCustomFontFamily?: string | null;
 }
 
-export const PrintConfigPanel = ({ config, onChange }: PrintConfigPanelProps) => {
+export const PrintConfigPanel = ({ config, onChange, removedCustomFontFamily }: PrintConfigPanelProps) => {
   const updateConfig = (updates: Partial<PrintInvitationConfig>) => {
     onChange({ ...config, ...updates });
   };
@@ -249,17 +251,16 @@ export const PrintConfigPanel = ({ config, onChange }: PrintConfigPanelProps) =>
         {/* Custom Font Family */}
         <Select
           label="커스텀 폰트 (선택사항)"
-          value={isPrintCustomFont(config.customFontFamily) ? config.customFontFamily : THEME_FONT_VALUE}
-          onChange={(value) =>
-            updateConfig({
-              customFontFamily: value && value !== THEME_FONT_VALUE ? value : undefined,
-            })
-          }
+          value={config.customFontFamily ?? THEME_FONT_VALUE}
+          onChange={(value) => {
+            const font = value ?? undefined;
+            updateConfig({ customFontFamily: isPrintCustomFont(font) ? font : undefined });
+          }}
           data={CUSTOM_FONT_OPTIONS}
           allowDeselect={false}
           description={
-            config.customFontFamily && !isPrintCustomFont(config.customFontFamily)
-              ? `저장된 값 '${config.customFontFamily}'은 서버에 없는 폰트라 테마 폰트로 인쇄됩니다.`
+            removedCustomFontFamily && !config.customFontFamily
+              ? `저장된 값 '${removedCustomFontFamily}'은 서버에 없는 폰트라 지웠습니다. 테마 폰트로 인쇄됩니다.`
               : '서버에 있는 폰트만 고를 수 있습니다.'
           }
         />
