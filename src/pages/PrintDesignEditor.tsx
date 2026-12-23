@@ -7,12 +7,14 @@ import type { PrintInvitationConfig } from '@camellia-letter/shared-types';
 import { PrintConfigPanel } from '@/components/print/PrintConfigPanel';
 import { PrintPreview } from '@/components/print/PrintPreview';
 import { getPrintConfig, savePrintConfig, downloadPrintPDF } from '@/api/print-invitation';
+import { toEditablePrintConfig } from '@/utils/printConfig';
 
 export default function PrintDesignEditor() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
   const [config, setConfig] = useState<PrintInvitationConfig>(DEFAULT_PRINT_INVITATION_CONFIG);
+  const [removedCustomFontFamily, setRemovedCustomFontFamily] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
@@ -34,7 +36,9 @@ export default function PrintDesignEditor() {
       try {
         const savedConfig = await getPrintConfig(id);
         if (savedConfig) {
-          setConfig(savedConfig);
+          const editable = toEditablePrintConfig(savedConfig);
+          setConfig(editable.config);
+          setRemovedCustomFontFamily(editable.removedCustomFontFamily);
         }
       } catch {
         // 에러 발생 시 기본 설정 사용
@@ -152,7 +156,11 @@ export default function PrintDesignEditor() {
       <Flex w="100%" maw="1280px" mx="auto" direction="column">
         <Grid gutter="lg">
           <Grid.Col span={{ base: 12, lg: 6 }}>
-            <PrintConfigPanel config={config} onChange={setConfig} />
+            <PrintConfigPanel
+              config={config}
+              onChange={setConfig}
+              removedCustomFontFamily={removedCustomFontFamily}
+            />
           </Grid.Col>
           <Grid.Col span={{ base: 12, lg: 6 }}>
             <PrintPreview invitationId={id} config={config} />

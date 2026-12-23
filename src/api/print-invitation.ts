@@ -1,12 +1,12 @@
 import apiClient from './client';
-import type { PrintInvitationConfig } from '@camellia-letter/shared-types';
+import type { PrintInvitationConfig, StoredPrintInvitationConfig } from '@camellia-letter/shared-types';
 
 /**
- * 실물 청첩장 설정 조회
+ * 실물 청첩장 설정 조회. 예전에 저장된 값이 그대로 오므로 편집 전에 toEditablePrintConfig로 정리한다
  */
 export const getPrintConfig = async (
   invitationId: string,
-): Promise<PrintInvitationConfig | null> => {
+): Promise<StoredPrintInvitationConfig | null> => {
   const { data } = await apiClient.get(`/api/invitations/${invitationId}/print/config`);
   return data;
 };

@@ -1,5 +1,5 @@
 import apiClient from './client';
-import type { PrintInvitationConfig } from '@camellia-letter/shared-types';
+import type { StoredPrintInvitationConfig } from '@camellia-letter/shared-types';
 
 export interface AdminInvitation {
   id: string;
@@ -87,7 +87,7 @@ export async function getAllInvitations(
  */
 export async function getInvitationPrintConfig(invitationId: string): Promise<{
   message: string;
-  data: PrintInvitationConfig | null;
+  data: StoredPrintInvitationConfig | null;
 }> {
   const response = await apiClient.get(`/api/admin/invitations/${invitationId}/print/config`);
   return response.data;

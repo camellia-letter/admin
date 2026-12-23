@@ -7,11 +7,15 @@ import { PrintConfigPanel } from './PrintConfigPanel';
 
 const FONT_LABEL = '커스텀 폰트 (선택사항)';
 
-const renderPanel = (config: PrintInvitationConfig) => {
+const renderPanel = (config: PrintInvitationConfig, removedCustomFontFamily?: string) => {
   const onChange = vi.fn();
   render(
     <MantineProvider>
-      <PrintConfigPanel config={config} onChange={onChange} />
+      <PrintConfigPanel
+        config={config}
+        onChange={onChange}
+        removedCustomFontFamily={removedCustomFontFamily}
+      />
     </MantineProvider>,
   );
   return { onChange };
@@ -76,14 +80,11 @@ describe('PrintConfigPanel 커스텀 폰트', () => {
     );
   });
 
-  it('목록 밖 값이 저장돼 있으면 없음으로 보이고 테마 폰트로 인쇄된다고 알린다', () => {
-    const { onChange } = renderPanel({
-      ...DEFAULT_PRINT_INVITATION_CONFIG,
-      customFontFamily: 'CustomFont',
-    });
+  it('불러올 때 지운 목록 밖 값이 있으면 없음으로 보이고 지웠다고 알린다', () => {
+    const { onChange } = renderPanel(DEFAULT_PRINT_INVITATION_CONFIG, 'CustomFont');
 
     expect(getFontInput()).toHaveValue('없음(테마 폰트)');
-    expect(screen.getByText(/CustomFont/)).toHaveTextContent('테마 폰트로 인쇄');
+    expect(screen.getByText(/CustomFont/)).toHaveTextContent('지웠습니다. 테마 폰트로 인쇄');
     // 화면을 여는 것만으로 저장된 값을 바꾸지 않는다
     expect(onChange).not.toHaveBeenCalled();
   });
