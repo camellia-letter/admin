@@ -5,6 +5,7 @@ camellia-letter admin의 주요 변경을 날짜순으로 적는다. 새 변경�
 `main`에 병합하면 GitHub Actions가 Vercel 운영 배포(https://admin.camellialetter.art)를 한다.
 
 ## 2026-12-23
+- 서비스 화면 본문과 제목을 Pretendard로 표시한다 (#42)
 - 전이 의존성 es-toolkit을 1.54.0으로 올려 `npm audit` high 취약점을 없앴다 (#41)
 - shared-types 2.0.0을 반영했다. 저장된 인쇄 설정을 불러올 때 허용 목록 밖 폰트는 지우고 안내한다 (#37)
 - React 19로 올렸다 (#35)
